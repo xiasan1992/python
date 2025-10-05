@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}网页爬虫 - 网页爬虫与RSS订阅{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-search me-2"></i>网页爬虫</h2>
+        <p class="text-muted">输入网址，智能抓取网页内容</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-link me-2"></i>输入网址
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="scrapeForm">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text">
+                            <i class="fas fa-globe"></i>
+                        </span>
+                        <input type="url" class="form-control" id="urlInput" placeholder="请输入要爬取的网址，如：https://example.com" required>
+                        <button class="btn btn-primary" type="submit" id="scrapeBtn">
+                            <i class="fas fa-search me-1"></i>开始爬取
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="loadingDiv" class="text-center d-none">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">爬取中...</span>
+                    </div>
+                    <p class="mt-2">正在爬取网页内容，请稍候...</p>
+                </div>
+                
+                <div id="resultDiv" class="d-none">
+                    <hr>
+                    <h6><i class="fas fa-file-alt me-2"></i>爬取结果</h6>
+                    <div id="resultContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>使用说明
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success me-2"></i>支持HTTP和HTTPS协议</li>
+                    <li><i class="fas fa-check text-success me-2"></i>自动提取网页标题</li>
+                    <li><i class="fas fa-check text-success me-2"></i>智能识别正文内容</li>
+                    <li><i class="fas fa-check text-success me-2"></i>过滤广告和无关内容</li>
+                    <li><i class="fas fa-check text-success me-2"></i>支持大部分网站结构</li>
+                </ul>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    <strong>提示：</strong>某些网站可能有反爬虫机制，如果爬取失败请尝试其他网址。
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if recent_scrapes %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>最近爬取记录
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>标题</th>
+                                <th>网址</th>
+                                <th>爬取时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for scrape in recent_scrapes %}
+                            <tr>
+                                <td>
+                                    <strong>{{ scrape[2][:50] }}{% if scrape[2]|length > 50 %}...{% endif %}</strong>
+                                </td>
+                                <td>
+                                    <a href="{{ scrape[1] }}" target="_blank" class="text-decoration-none">
+                                        {{ scrape[1][:40] }}{% if scrape[1]|length > 40 %}...{% endif %}
+                                        <i class="fas fa-external-link-alt ms-1"></i>
+                                    </a>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ scrape[4] }}</small>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewContent({{ scrape[0] }})">
+                                        <i class="fas fa-eye me-1"></i>查看
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Content Modal -->
+<div class="modal fade" id="contentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-file-alt me-2"></i>内容详情
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('scrapeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const url = document.getElementById('urlInput').value;
+    const loadingDiv = document.getElementById('loadingDiv');
+    const resultDiv = document.getElementById('resultDiv');
+    const scrapeBtn = document.getElementById('scrapeBtn');
+    
+    // Show loading
+    loadingDiv.classList.remove('d-none');
+    resultDiv.classList.add('d-none');
+    scrapeBtn.disabled = true;
+    
+    // Make request
+    fetch('/scrape', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'url=' + encodeURIComponent(url)
+    })
+    .then(response => response.json())
+    .then(data => {
+        loadingDiv.classList.add('d-none');
+        resultDiv.classList.remove('d-none');
+        scrapeBtn.disabled = false;
+        
+        const resultContent = document.getElementById('resultContent');
+        
+        if (data.status === 'success') {
+            resultContent.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>爬取成功！
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">${data.title}</h6>
+                        <small class="text-muted">${data.url}</small>
+                    </div>
+                    <div class="card-body">
+                        <pre class="content-preview">${data.content.substring(0, 1000)}${data.content.length > 1000 ? '...' : ''}</pre>
+                        ${data.content.length > 1000 ? '<button class="btn btn-sm btn-outline-primary mt-2" onclick="showFullContent(\'' + data.content.replace(/'/g, "\\'") + '\')">查看完整内容</button>' : ''}
+                    </div>
+                </div>
+            `;
+        } else {
+            resultContent.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>爬取失败：${data.error}
+                </div>
+            `;
+        }
+        
+        // Reload page to show updated recent scrapes
+        if (data.status === 'success') {
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        }
+    })
+    .catch(error => {
+        loadingDiv.classList.add('d-none');
+        scrapeBtn.disabled = false;
+        
+        document.getElementById('resultContent').innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>请求失败：${error.message}
+            </div>
+        `;
+        resultDiv.classList.remove('d-none');
+    });
+});
+
+function showFullContent(content) {
+    document.getElementById('modalContent').innerHTML = `<pre class="content-full">${content}</pre>`;
+    new bootstrap.Modal(document.getElementById('contentModal')).show();
+}
+
+function viewContent(id) {
+    // This would need to be implemented with a backend endpoint
+    alert('查看功能需要后端支持，ID: ' + id);
+}
+</script>
+{% endblock %}

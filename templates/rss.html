@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}RSS订阅 - 网页爬虫与RSS订阅{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-rss me-2"></i>RSS订阅管理</h2>
+        <p class="text-muted">添加和管理RSS订阅源，获取最新文章</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-plus me-2"></i>添加RSS订阅
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="addRssForm">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="feedName" class="form-label">订阅名称</label>
+                                <input type="text" class="form-control" id="feedName" placeholder="如：技术博客" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="feedUrl" class="form-label">RSS地址</label>
+                                <input type="url" class="form-control" id="feedUrl" placeholder="https://example.com/rss.xml" required>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="submit" class="btn btn-primary w-100" id="addRssBtn">
+                                    <i class="fas fa-plus me-1"></i>添加
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                
+                <div id="addRssResult" class="d-none"></div>
+            </div>
+        </div>
+        
+        <!-- RSS Entries -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-newspaper me-2"></i>最新文章
+                </h5>
+                <button class="btn btn-sm btn-outline-primary" onclick="updateFeeds()">
+                    <i class="fas fa-sync-alt me-1"></i>更新所有
+                </button>
+            </div>
+            <div class="card-body">
+                {% if entries %}
+                    <div class="row">
+                        {% for entry in entries %}
+                        <div class="col-12 mb-3">
+                            <div class="card border-start border-4 border-primary">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-1">
+                                                <a href="{{ entry[3] }}" target="_blank" class="text-decoration-none">
+                                                    {{ entry[2] }}
+                                                    <i class="fas fa-external-link-alt ms-1 small"></i>
+                                                </a>
+                                            </h6>
+                                            <p class="card-text text-muted small mb-2">
+                                                {{ entry[4][:200] }}{% if entry[4]|length > 200 %}...{% endif %}
+                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-rss me-1"></i>{{ entry[7] }}
+                                                </small>
+                                                <small class="text-muted">
+                                                    {% if entry[5] %}
+                                                        <i class="fas fa-calendar me-1"></i>{{ entry[5] }}
+                                                    {% else %}
+                                                        <i class="fas fa-calendar me-1"></i>{{ entry[6] }}
+                                                    {% endif %}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">暂无RSS文章，请先添加RSS订阅源</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- RSS Feeds List -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-list me-2"></i>订阅源列表
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if feeds %}
+                    {% for feed in feeds %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                        <div class="flex-grow-1">
+                            <strong>{{ feed[1] }}</strong>
+                            <br>
+                            <small class="text-muted">{{ feed[2][:30] }}...</small>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('view_feed', feed_id=feed[0]) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">暂无订阅源</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Popular RSS Sources -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-star me-2"></i>推荐RSS源
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>阮一峰的网络日志</strong>
+                            <br>
+                            <small class="text-muted">技术博客</small>
+                        </div>
+                        <button class="btn btn-sm btn-outline-success" onclick="quickAdd('阮一峰的网络日志', 'http://www.ruanyifeng.com/blog/atom.xml')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>少数派</strong>
+                            <br>
+                            <small class="text-muted">效率工具</small>
+                        </div>
+                        <button class="btn btn-sm btn-outline-success" onclick="quickAdd('少数派', 'https://sspai.com/feed')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>V2EX</strong>
+                            <br>
+                            <small class="text-muted">技术社区</small>
+                        </div>
+                        <button class="btn btn-sm btn-outline-success" onclick="quickAdd('V2EX', 'https://www.v2ex.com/index.xml')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('addRssForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('feedName').value;
+    const url = document.getElementById('feedUrl').value;
+    const resultDiv = document.getElementById('addRssResult');
+    const addBtn = document.getElementById('addRssBtn');
+    
+    addBtn.disabled = true;
+    addBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>添加中...';
+    
+    fetch('/add_rss', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `name=${encodeURIComponent(name)}&url=${encodeURIComponent(url)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        addBtn.disabled = false;
+        addBtn.innerHTML = '<i class="fas fa-plus me-1"></i>添加';
+        
+        resultDiv.classList.remove('d-none');
+        
+        if (data.status === 'success') {
+            resultDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>${data.message}
+                </div>
+            `;
+            document.getElementById('addRssForm').reset();
+            
+            // Reload page after 1 second
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        } else {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>${data.message}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        addBtn.disabled = false;
+        addBtn.innerHTML = '<i class="fas fa-plus me-1"></i>添加';
+        
+        resultDiv.classList.remove('d-none');
+        resultDiv.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>请求失败：${error.message}
+            </div>
+        `;
+    });
+});
+
+function quickAdd(name, url) {
+    document.getElementById('feedName').value = name;
+    document.getElementById('feedUrl').value = url;
+}
+
+function updateFeeds() {
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>更新中...';
+    
+    fetch('/update_feeds')
+    .then(response => response.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        
+        if (data.status === 'success') {
+            // Show success message and reload
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success alert-dismissible fade show';
+            alertDiv.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>${data.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('main').insertBefore(alertDiv, document.querySelector('main').firstChild);
+            
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        }
+    })
+    .catch(error => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        alert('更新失败：' + error.message);
+    });
+}
+</script>
+{% endblock %}
