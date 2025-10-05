@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scrape Result</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Scrape Result</h1>
+      <p><a href="/">← Back</a></p>
+      <p>URL: <a href="{{ url }}" target="_blank">{{ url }}</a></p>
+      <ul>
+        {% for text in extracted %}
+          <li>{{ text }}</li>
+        {% else %}
+          <li>No content extracted.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </body>
+</html>
