@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scraper & RSS</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Web Scraper & RSS Reader</h1>
+
+      <section>
+        <h2>Scrape a Webpage</h2>
+        <form method="post" action="/scrape">
+          <label>URL
+            <input type="url" name="url" placeholder="https://example.com" required />
+          </label>
+          <label>CSS Selector (optional)
+            <input type="text" name="css_selector" placeholder="e.g. article h2" />
+          </label>
+          <button type="submit">Scrape</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>RSS Subscriptions</h2>
+        <form method="post" action="/rss/subscribe" class="inline">
+          <input type="url" name="url" placeholder="https://example.com/feed" required />
+          <button type="submit">Subscribe</button>
+        </form>
+
+        <ul>
+          {% for sub in subscriptions %}
+            <li>
+              <a href="{{ sub.url }}" target="_blank">{{ sub.title or sub.url }}</a>
+              <form method="post" action="/rss/unsubscribe" class="inline">
+                <input type="hidden" name="url" value="{{ sub.url }}" />
+                <button type="submit">Unsubscribe</button>
+              </form>
+            </li>
+          {% else %}
+            <li>No subscriptions yet.</li>
+          {% endfor %}
+        </ul>
+
+        <div class="items">
+          <h3>Latest Items</h3>
+          <div id="feed-items"></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      async function loadItems() {
+        try {
+          const resp = await fetch('/rss/items');
+          const items = await resp.json();
+          const container = document.getElementById('feed-items');
+          container.innerHTML = '';
+          for (const item of items) {
+            const div = document.createElement('div');
+            div.className = 'item';
+            div.innerHTML = `<a href="${item.link}" target="_blank">${item.title}</a>` + (item.summary ? `<p>${item.summary}</p>` : '');
+            container.appendChild(div);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      loadItems();
+    </script>
+  </body>
+</html>
