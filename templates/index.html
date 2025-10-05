@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-gradient text-white p-5 rounded mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <h1 class="display-4">
+                <i class="fas fa-spider me-3"></i>网页爬虫与RSS订阅系统
+            </h1>
+            <p class="lead">强大的网页内容抓取和RSS订阅管理工具</p>
+            <hr class="my-4">
+            <p>支持网页内容爬取、RSS订阅管理、内容聚合等功能</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-search fa-3x text-primary"></i>
+                </div>
+                <h5 class="card-title">网页爬虫</h5>
+                <p class="card-text">智能抓取网页内容，支持多种网站结构，自动提取标题和正文内容。</p>
+                <a href="{{ url_for('scraper_page') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-1"></i>开始爬取
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-rss fa-3x text-warning"></i>
+                </div>
+                <h5 class="card-title">RSS订阅</h5>
+                <p class="card-text">订阅和管理RSS源，自动获取最新文章，统一管理所有订阅内容。</p>
+                <a href="{{ url_for('rss_page') }}" class="btn btn-warning">
+                    <i class="fas fa-arrow-right me-1"></i>管理订阅
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>功能特性
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-globe text-info me-2"></i>智能爬虫</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-1"></i>自动识别内容结构</li>
+                            <li><i class="fas fa-check text-success me-1"></i>支持多种网站类型</li>
+                            <li><i class="fas fa-check text-success me-1"></i>内容去重和清理</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-rss text-warning me-2"></i>RSS管理</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-1"></i>批量订阅管理</li>
+                            <li><i class="fas fa-check text-success me-1"></i>自动更新内容</li>
+                            <li><i class="fas fa-check text-success me-1"></i>分类浏览文章</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-database text-primary me-2"></i>数据存储</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-1"></i>本地数据库存储</li>
+                            <li><i class="fas fa-check text-success me-1"></i>历史记录查看</li>
+                            <li><i class="fas fa-check text-success me-1"></i>快速搜索功能</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
